@@ -1,0 +1,26 @@
+version: '3'
+
+services:
+  greenmail:
+    image: greenmail/standalone:latest
+    container_name: greenmail_server
+    environment:
+      - JAVA_OPTS=-Dgreenmail.verbose
+    ports:
+      - 3025:3025 # SMTP
+      - 3143:3143 # IMAP
+      - 3993:3993 # IMAPS
+      - 8081:8080 # API
+
+  roundcube:
+    image: roundcube/roundcubemail:latest
+    container_name: roundcube_webmail
+    depends_on:
+      - greenmail
+    ports:
+      - 8000:80
+    environment:
+      - ROUNDCUBEMAIL_DEFAULT_HOST=greenmail
+      - ROUNDCUBEMAIL_DEFAULT_PORT=3143
+      - ROUNDCUBEMAIL_SMTP_SERVER=greenmail
+      - ROUNDCUBEMAIL_SMTP_PORT=3025
